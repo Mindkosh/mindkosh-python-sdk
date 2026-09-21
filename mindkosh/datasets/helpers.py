@@ -248,7 +248,12 @@ def validate_user_cloud_manifest_file(manifest_filepath, data_type):
         raise Exception("File too large")
     
     valid_relatedfile_types = ('.jpg', '.jpeg', '.png')
-    valid_mainfile_types = ('.pcd',) if data_type=='pointcloud' else valid_relatedfile_types if data_type=='image' else ()
+    data_type_mainfile_type_map = {
+        "image": valid_relatedfile_types,
+        "video": ('.mp4',),
+        "pointcloud": ('.pcd',) 
+    } 
+    valid_mainfile_types = data_type_mainfile_type_map.get(data_type, ())
     sequence_list = []
     for item in json_data:
         try:
@@ -268,6 +273,8 @@ def validate_user_cloud_manifest_file(manifest_filepath, data_type):
             raise Exception(f"Invalid tags list for mainfile {mainfile}")
         
         ref_images = item.get('ref_images', [])
+        if data_type == 'video' and ref_images:
+            raise Exception("Video datasets don't support ref images")
         for ref_img in ref_images:
             try:
                 filepath = ref_img['filepath']
