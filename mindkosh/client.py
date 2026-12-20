@@ -551,6 +551,7 @@ class Client:
         if num_of_files == 0:
             raise Exception("No data to be uploaded")
 
+        self.org = self._org()  # refresh subscription, file counts and storage
         self._validate_incoming_storage(data_type, num_of_files)
         batch_key = self._create_dataset_batch(dataset_id)
         file_upload_url = self.api.cloud_data_action('file-upload')
@@ -582,6 +583,7 @@ class Client:
          
         """
 
+        self.org = self._org()  # refresh subscription, file counts and storage
         sub = self.org.subscription
         max_size = sub['values']['image']['max_size'] if sub else 10 * 10**8
         incoming_storage = 0
@@ -622,6 +624,7 @@ class Client:
     
 
     def _upload_basefiles(self, dataset_id, data_type, basefiles):
+        self.org = self._org()  # refresh subscription, file counts and storage
         sub = self.org.subscription
         max_image_size = sub['values']['image']['max_size'] if sub else 5 * 10**8
         incoming_storage, invalid_files = 0, 0
