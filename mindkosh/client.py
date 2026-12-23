@@ -100,10 +100,12 @@ class Client:
         except requests.exceptions.ConnectionError:
             raise NetworkError("Connection Error")
         except requests.exceptions.RequestException as e:
-            if response.status_code == requests.codes.unauthorized:
-                raise AuthorizationError(response.json()['code'])
-            if response.status_code == requests.codes.internal_server_error:
-                raise InternalServerError("Internal Server Error")
+            response = e.response
+            if response is not None:
+                if response.status_code == requests.codes.unauthorized:
+                    raise AuthorizationError(response.json()['code'])
+                if response.status_code == requests.codes.internal_server_error:
+                    raise InternalServerError("Internal Server Error")
             raise e
 
     def _post(self, url, payload={}):
